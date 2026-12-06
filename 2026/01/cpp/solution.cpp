@@ -25,12 +25,18 @@ int main(int argc, char **argv)
         return left.second > right.second;
     });
 
-    int ans { 1 };
+    int ans1 { 1 };
     const size_t num_elems { 3 };
     for (size_t i = 0; i < num_elems; i++)
-        ans *= counts[i].first;
+        ans1 *= counts[i].first;
 
-    std::cout << "ans = " << ans << '\n';
+    std::cout << "ans 1 = " << ans1 << '\n';
+
+    int ans2 { 1 };
+    for (size_t i = counts.size() - num_elems; i < counts.size(); i++)
+        ans2 *= counts[i].first;
+
+    std::cout << "ans 2 = " << ans2 << '\n';
 
     return 0;
 }
