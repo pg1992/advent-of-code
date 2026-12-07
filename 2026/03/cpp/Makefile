@@ -1,7 +1,8 @@
 CXX = g++
+CFLAGS += --std=c++23 -lm
 
 solution.elf : solution.cpp
-	$(CXX) --std=c++23 $^ -o $@
+	$(CXX) $(CFLAGS) $^ -o $@
 
 .PHONY: all clean
 clean:
