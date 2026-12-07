@@ -13,22 +13,6 @@ void print_grid(std::vector<std::vector<char>> grid)
     }
 }
 
-inline bool valid_corners(std::array<std::pair<int, int>, 4> cs, std::vector<std::vector<char>> grid) {
-    const size_t sz { grid.size() };
-
-    // check if in range and if tree is present
-    for (const auto& c : cs) {
-        if (   c.first   < 0
-            || c.first  >= sz
-            || c.second  < 0
-            || c.second >= sz
-            || grid[c.first][c.second] != '#')
-            return false;
-    }
-
-    return true;
-}
-
 int main(int argc, char **argv)
 {
     std::fstream fs { "../input" };
@@ -43,48 +27,73 @@ int main(int argc, char **argv)
         grid.push_back(line);
     }
 
-    for (int l = 1; l < grid[0].size(); l++) {
-        for (int i = 0; i < grid.size() - l; i++) {
-            for (int j = 0; j < grid[0].size() - l; j++) {
-                if (   grid[    i][    j] == '#'
-                    && grid[    i][j + l] == '#'
-                    && grid[i + l][j + l] == '#'
-                    && grid[i + l][    j] == '#')
-                    count++;
-            }
-        }
-    }
-
-    std::print("ans = {}\n", count);
-
     // count rotated squares
-    count = 0;
-    int k { 0 };
-    const long kmax = std::pow(grid.size(), 4);
-    std::array<std::pair<int, int>, 4> corners {};
-    for (int f = 1; f < grid.size(); f++) {
-        for (int s = 0; s < grid.size(); s++) {
-            for (int i = 0; i < grid.size(); i++) {
-                for (int j = 0; j < grid.size(); j++) {
-                    if (k % 10000 == 0)
-                        std::print("{0:>5.2f}%: {1:>10} / {2:>10}; count = {3}\r", static_cast<double>(k) / kmax * 100, k, kmax, count);
-                    k++;
-                    if (grid[i][j] != '#')
+    for (int i = 0; i < grid.size(); i++) {
+        for (int j = 0; j < grid.size(); j++) {
+            if (grid[i][j] != '#')
+                continue;
+
+            for (int k = i; k < grid.size(); k++) {
+                for (int l = j; l < grid.size(); l++) {
+                    if (grid[k][l] != '#')
                         continue;
 
-                    corners[0] = {i, j};
-                    corners[1] = {i + s, j + f};
-                    corners[2] = {i + s + f, j + f - s};
-                    corners[3] = {i + f, j - s};
+                    int di { k - i };
+                    int dj { l - j };
 
-                    if (valid_corners(corners, grid))
-                        count++;
+                    // same row and col
+                    if (di == 0 && dj == 0)
+                        continue;
+
+                    // same row different col
+                    if (di == 0) {
+                        // out of bounds
+                        if (i + dj >= grid.size())
+                            continue;
+
+                        if (grid[i + dj][j] == '#' && grid[i + dj][l] == '#')
+                            count++;
+
+                        continue;
+                    }
+
+                    if (dj == 0)
+                        continue;
+
+#ifdef INCLUDE_ROTATED
+                    // rotated square
+                    int third_i { k + dj };
+                    int third_j { l - di };
+
+                    if (third_i >= grid.size() || third_i < 0)
+                        continue;
+
+                    if (third_j >= grid.size() || third_j < 0)
+                        continue;
+
+                    if (grid[third_i][third_j] != '#')
+                        continue;
+
+                    int fourth_i { k + dj - di };
+                    int fourth_j { l - di - dj };
+
+                    if (fourth_i >= grid.size() || fourth_i < 0)
+                        continue;
+
+                    if (fourth_j >= grid.size() || fourth_j < 0)
+                        continue;
+
+                    if (grid[fourth_i][fourth_j] != '#')
+                        continue;
+
+                    count++;
+#endif
                 }
             }
         }
     }
 
-    std::print("ans = {}\n", count);
+    std::println("ans = {}", count);
 
     return 0;
 }
