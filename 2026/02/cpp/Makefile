@@ -2,7 +2,7 @@ CXX = g++
 
 
 solution.elf : solution.cpp
-	$(CXX) $^ -o $@
+	$(CXX) --std=c++23 $^ -o $@
 
 .PHONY: all clean
 clean:
