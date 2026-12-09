@@ -44,12 +44,16 @@ int main(int argc, char **argv)
 {
     std::fstream fs { "../input" };
     std::string line;
+    std::string bigline { "" };
     int count { 0 };
 
-    while (std::getline(fs, line))
+    while (std::getline(fs, line)) {
         count += count_instructions(line);
+        bigline += line;
+    }
 
     std::println("ans = {}", count);
+    std::println("ans = {}", count_instructions(bigline));
 
     return 0;
 }
