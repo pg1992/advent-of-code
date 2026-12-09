@@ -8,12 +8,17 @@
 #include <vector>
 
 int calculate(std::vector<std::string> buttons, int calc = 0) {
+    int res {};
+
     for (const std::string& button : buttons) {
+        if (button.size() == 0)
+            continue;
         if (std::isdigit(button[1])) {
             // [n] or [n->m]
             if (button[2] == ']') {
                 // [n]: concat (if not zero)
-                calc = std::stoi(std::format("{}{}", calc, button[1]));
+                if (std::format("{}", calc).size() < 4)
+                    calc = std::stoi(std::format("{}{}", calc, button[1]));
             }
             else {
                 // [n->m]: change num
@@ -28,7 +33,11 @@ int calculate(std::vector<std::string> buttons, int calc = 0) {
         }
         else if (button[1] == '*') {
             // [*n]: multiply
-            calc *= static_cast<int>(button[2] - '0');
+            res = calc;
+            res *= static_cast<int>(button[2] - '0');
+            if (std::format("{}", res).size() > 4)
+                continue;
+            calc = res;
         }
         else if (button[1] == '/') {
             // [/n]: divide
@@ -36,7 +45,10 @@ int calculate(std::vector<std::string> buttons, int calc = 0) {
         }
         else if (button[1] == 'o') {
             // [oct]: to octal
-            calc = std::stoi(std::format("{:o}", calc));
+            res = std::stoi(std::format("{:o}", calc));
+            if (std::format("{}", res).size() > 4)
+                continue;
+            calc = res;
         }
         else if (button[1] == 'b') {
             // [bksp]: backspace
@@ -86,12 +98,24 @@ int main(int argc, char **argv)
 
     for (const auto& b1 : bs)
         for (const auto& b2 : bs)
-            for (const auto& b3 : bs) {
+            for (const auto& b3 : bs)
                 vals.insert(calculate({ b1, b2, b3 }));
-            }
 
     int count { std::accumulate(vals.begin(), vals.end(), 0) };
     std::println("ans = {}", count);
+
+    vals.clear();
+
+    size_t vsz { vals.size() };
+    vals.insert(0);
+    do {
+        vsz = vals.size();
+        for (const auto& val : vals)
+            for (const auto& b : bs)
+                vals.insert(calculate({ b }, val));
+    } while (vals.size() != vsz);
+
+    std::println("ans = {}", std::accumulate(vals.begin(), vals.end(), 0));
 
     return 0;
 }
