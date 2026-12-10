@@ -14,17 +14,22 @@ int main(int argc, char **argv)
     std::map<int, std::set<int>> sn;
 
     while (std::getline(fs, l)) {
+        // get id
         int f { std::stoi(l.substr(0, l.find('-'))) };
         std::set<int> ns;
         std::string n;
         std::stringstream ss { l.substr(l.find('-') + 1) };
+        // get set of ids connected to it
         while (std::getline(ss, n, ','))
             ns.insert(std::stoi(n));
+        // add connected ids to the set
         if (sn.contains(f))
             for (const auto n : ns)
                 sn[f].insert(n);
+        // create new entry
         else
             sn.insert({f, ns});
+        // create entries for each connected id
         for (const auto& n : ns)
             if (sn.contains(n))
                 sn[n].insert(f);
@@ -32,81 +37,39 @@ int main(int argc, char **argv)
                 sn.insert({n, {f}});
     }
 
-    std::println("number of ids: {}", sn.size());
-    std::println("corners:");
-    std::vector<int> cs;
-    for (const auto& [key, value] : sn) {
-        if (value.size() == 2) {
-            std::println("  key = {}\n    value = {}", key, value);
-            cs.push_back(key);
-        }
-    }
-
-    const int n { static_cast<int>(std::sqrt(sn.size())) };
-    std::println("n = {}", n);
-    int m[n][n] {};
-
-    for (int k {0}; k < n/2; k++) {
-
-        int curr {cs[0]};
-        std::set<int> vs;
-        for (int i{1}; i < n; i++) {
-            vs.insert(curr);
-            for (const auto c : sn[curr]) {
-                if (!vs.contains(c) && (sn[c].size() == 3 || sn[c].size() == 2)) {
-                    curr = c;
-                    m[0][i] = curr;
-                    break;
-                }
-            }
-        }
-        for (int i{1}, curr = m[0][n - 1]; i < n; i++) {
-            vs.insert(curr);
-            for (const auto c : sn[curr]) {
-                if (!vs.contains(c) && (sn[c].size() == 3 || sn[c].size() == 2)) {
-                    curr = c;
-                    m[i][n - 1] = curr;
-                    break;
-                }
-            }
-        }
-        for (int i{n - 2}, curr = m[n - 1][n - 1]; i >= 0; i--) {
-            vs.insert(curr);
-            for (const auto c : sn[curr]) {
-                if (!vs.contains(c) && (sn[c].size() == 3 || sn[c].size() == 2)) {
-                    curr = c;
-                    m[n - 1][i] = curr;
-                    break;
-                }
-            }
-        }
-        for (int i{n - 2}, curr = m[n - 1][0]; i >= 0; i--) {
-            vs.insert(curr);
-            for (const auto c : sn[curr]) {
-                if (!vs.contains(c) && (sn[c].size() == 3 || sn[c].size() == 2)) {
-                    curr = c;
-                    m[i][0] = curr;
-                    break;
-                }
-            }
-        }
-        for (auto [k, v] : sn) {
-            for (auto c : v) {
-                if (vs.contains(c))
-                    sn[k].erase(c);
-            }
-        }
-        cs.clear();
-        std::println("===========================");
-        for (const auto& [key, value] : sn) {
-            if (value.size() == 2) {
-                std::println("  key = {}\n    value = {}", key, value);
+    std::set<int> vs;
+    while (sn.size() > 1) {
+        std::vector<int> cs;
+        for (const auto& [key, val] : sn)
+            if (val.size() == 2)
                 cs.push_back(key);
+
+        int curr { cs[0] };
+        int next { curr };
+        do {
+            for (const auto& v : sn[curr]) {
+                if (vs.contains(v))
+                    continue;
+                else if (sn[v].size() == 2 || sn[v].size() == 3) {
+                    next = v;
+                    break;
+                }
             }
+            if (next == curr)
+                break;
+            curr = next;
+            vs.insert(curr);
+        } while (1);
+
+        for (const auto& v : vs) {
+            if (sn.contains(v))
+                sn.erase(v);
+            for (const auto& [key, val] : sn)
+                if (val.contains(v))
+                    sn[key].erase(v);
         }
-        for (const auto v : vs)
-            sn.erase(v);
     }
+
     std::println("sn = {}", sn);
 
     return 0;
