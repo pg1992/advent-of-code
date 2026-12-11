@@ -38,39 +38,63 @@ int main(int argc, char **argv)
     }
 
     std::set<int> vs;
-    while (sn.size() > 1) {
-        std::vector<int> cs;
-        for (const auto& [key, val] : sn)
-            if (val.size() == 2)
-                cs.push_back(key);
+    std::vector<std::vector<int>> rows;
+    std::vector<int> row;
+    int cs {0};
+    for (const auto& [key, val] : sn)
+        if (val.size() <= 2) {
+            cs = key;
+            break;
+        }
 
-        int curr { cs[0] };
-        int next { curr };
-        do {
+    int curr { cs };
+    int next { -1 };
+    row.push_back(curr);
+    vs.insert(curr);
+    do {
+        for (const auto& v : sn[curr]) {
+            if (vs.contains(v))
+                continue;
+            else if (sn[v].size() <= 3) {
+                next = v;
+                break;
+            }
+        }
+        curr = next;
+        row.push_back(curr);
+        vs.insert(curr);
+    } while (sn[curr].size() != 2);
+    rows.push_back(row);
+
+    const int n { static_cast<int>(rows[0].size()) };
+
+    for (int r {1}; r < n; r++) {
+        std::vector<int> row;
+        for (int i {0}; i < n; i++) {
+            int d {0};
+            int curr { rows[rows.size() - 1][i] };
             for (const auto& v : sn[curr]) {
                 if (vs.contains(v))
                     continue;
-                else if (sn[v].size() == 2 || sn[v].size() == 3) {
-                    next = v;
+                else {
+                    d = v;
                     break;
                 }
             }
-            if (next == curr)
-                break;
-            curr = next;
-            vs.insert(curr);
-        } while (1);
-
-        for (const auto& v : vs) {
-            if (sn.contains(v))
-                sn.erase(v);
-            for (const auto& [key, val] : sn)
-                if (val.contains(v))
-                    sn[key].erase(v);
+            row.push_back(d);
+            vs.insert(d);
         }
+        rows.push_back(row);
     }
 
-    std::println("sn = {}", sn);
+    std::println("rows[n/2][n/2] = {}", rows[n/2][n/2]);
+
+    for (int i {0}; i < n; i++) {
+        for (int j {0}; j < n; j++) {
+            if (rows[i][j] <= 3 || rows[i][j] == 2026)
+                std::println("{}: {}, {}", rows[i][j], j, i);
+        }
+    }
 
     return 0;
 }
