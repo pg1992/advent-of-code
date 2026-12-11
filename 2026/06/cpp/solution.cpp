@@ -89,12 +89,22 @@ int main(int argc, char **argv)
 
     std::println("rows[n/2][n/2] = {}", rows[n/2][n/2]);
 
+    int x {};
+    int y {};
     for (int i {0}; i < n; i++) {
         for (int j {0}; j < n; j++) {
-            if (rows[i][j] <= 3 || rows[i][j] == 2026)
+            if (rows[i][j] == 2026) {
+                std::println("{}: {}, {}", rows[i][j], j, i);
+                x = j;
+                y = i;
+            }
+            if (rows[i][j] <= 3)
                 std::println("{}: {}, {}", rows[i][j], j, i);
         }
     }
+
+    std::println("Using Octave to solve the linear equation:");
+    std::println("{},{}", -y + 60, x + 26);
 
     return 0;
 }
