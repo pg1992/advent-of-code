@@ -1,5 +1,5 @@
 CXX = g++
-CFLAGS += -ggdb3 -Wall -std=c++23
+CFLAGS += -ggdb3 -Wall -std=c++23 -lm
 
 solution.elf : solution.cpp
 	$(CXX) $(CFLAGS) $^ -o $@

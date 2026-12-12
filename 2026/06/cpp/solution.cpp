@@ -7,6 +7,63 @@
 #include <string>
 #include <vector>
 
+using vector_t = std::vector<double>;
+using matrix_t = std::vector<vector_t>;
+
+inline constexpr void print_matrix(matrix_t mat)
+{
+    std::println("mat =");
+    for (size_t i{0}; i < mat.size(); i++)
+    {
+        for (size_t j{0}; j < mat[0].size(); j++)
+            std::print("{:10.2f}", mat[i][j]);
+        std::println();
+    }
+    std::println();
+}
+
+inline constexpr vector_t gauss(matrix_t mat)
+{
+    vector_t res;
+    auto m{ mat.size() };
+    auto n{ mat[0].size() };
+    size_t i, j, k;
+    double t;
+
+    for (i = 0; i < m; i++)
+    {
+        if (mat[i][i] == 0)
+        {
+            for (k = i + 1; k < m; k++)
+                if (mat[k][i] != 0)
+                    break;
+            for (j = i; j < n; j++)
+            {
+                t = mat[i][j];
+                mat[i][j] = mat[k][j];
+                mat[k][j] = t;
+            }
+        }
+        t = mat[i][i];
+        for (j = i; j < n; j++)
+            mat[i][j] /= t;
+        for (k = 0; k < m; k++)
+        {
+            if (k == i)
+                continue;
+            t = mat[k][i];
+            for (j = i; j < n; j++)
+                mat[k][j] -= t * mat[i][j];
+        }
+    }
+
+    for (i = 0; i < m; i++)
+        res.push_back(mat[i][n - 1]);
+
+    return res;
+}
+
+
 int main(int argc, char **argv)
 {
     std::fstream fs { "../input" };
@@ -89,22 +146,50 @@ int main(int argc, char **argv)
 
     std::println("rows[n/2][n/2] = {}", rows[n/2][n/2]);
 
-    int x {};
-    int y {};
+    double  x{},  y{};
+    double x1{}, y1{};
+    double x2{}, y2{};
+    double x3{}, y3{};
     for (int i {0}; i < n; i++) {
         for (int j {0}; j < n; j++) {
             if (rows[i][j] == 2026) {
-                std::println("{}: {}, {}", rows[i][j], j, i);
                 x = j;
                 y = i;
             }
-            if (rows[i][j] <= 3)
-                std::println("{}: {}, {}", rows[i][j], j, i);
+            if (rows[i][j] == 1) {
+                x1 = j;
+                y1 = i;
+            }
+            if (rows[i][j] == 2) {
+                x2 = j;
+                y2 = i;
+            }
+            if (rows[i][j] == 3) {
+                x3 = j;
+                y3 = i;
+            }
         }
     }
 
-    std::println("Using Octave to solve the linear equation:");
-    std::println("{},{}", -y + 60, x + 26);
+    double tx1{47}, ty1{30};
+    double tx2{29}, ty2{59};
+    double tx3{56}, ty3{35};
+
+    matrix_t m = {
+        {x1, y1,  0,  0, 1, 0, tx1},
+        { 0,  0, x1, y1, 0, 1, ty1},
+        {x2, y2,  0,  0, 1, 0, tx2},
+        { 0,  0, x2, y2, 0, 1, ty2},
+        {x3, y3,  0,  0, 1, 0, tx3},
+        { 0,  0, x3, y3, 0, 1, ty3},
+    };
+
+    vector_t res = gauss(m);
+
+    long xans = std::lround(res[0] * x + res[1] * y + res[4]);
+    long yans = std::lround(res[2] * x + res[3] * y + res[5]);
+
+    std::println("2026: {},{}", xans, yans);
 
     return 0;
 }
